@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "python_SSM"
+version = "0.1.0"
+description = "The Simple Spectral Model of atmospheric radiation, in numpy and xarray"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["numpy", "xarray"]
+
+[project.optional-dependencies]
+notebook = ["jupyter", "matplotlib", "netcdf4"]
+test = ["pytest", "scipy", "netcdf4"]
+
+[tool.setuptools]
+packages = ["python_SSM"]
