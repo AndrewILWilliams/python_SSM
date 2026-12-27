@@ -51,7 +51,7 @@ F^\downarrow_{k+1}=t\,F^\downarrow_k+(1-t)B_{k+1}+\Phi\,(B_\mathrm{mid}-B_{k+1})
 F^\uparrow_k=t\,F^\uparrow_{k+1}+(1-t)B_k+\Phi\,(B_\mathrm{mid}-B_k),\qquad\Phi=2\left(\frac{1-t}{x}-t\right)
 ```
 
-$D$ is the diffusivity factor. It replaces an integral over all slant paths with a single angle (Petty 2006, Sect. 8.2.2, who uses 5/3). A single fixed angle and a source linear in optical depth are also RTE's usual choices for the longwave without scattering (Pincus et al. 2019).
+$D$ is the diffusivity factor. It replaces an integral over all slant paths with a single angle (Petty 2006, Sect. 8.2.2, who uses 5/3). A single fixed angle and a source linear in optical depth are also RTE's usual choices for the longwave without scattering (Pincus et al. 2019, Sects. 2.2 and 3; [PDF](papers/Pincus_et_al_2019.pdf)).
 
 At the top $F^\downarrow=0$. At the surface $F^\uparrow=\varepsilon B(T_\mathrm{sfc})+(1-\varepsilon)F^\downarrow$. For very thin layers `phi` uses the series $2x(\tfrac12-\tfrac x3)$.
 
@@ -75,23 +75,46 @@ At the top $F^\downarrow=0$. At the surface $F^\uparrow=\varepsilon B(T_\mathrm{
 
 ### Stacking the layers
 
-This is the adding method (`solve_shortwave`). Petty (2006, Sects. 13.7 and 13.8) derives it for diffuse light by summing the bounces between two layers; here the direct beam is included too. RTE pairs the same layer solution with an adding method (Pincus et al. 2019, Sect. 2.2). The direct beam comes first: $S_{k+1}=t^0_kS_k$.
+This is the adding method (`solve_shortwave`). The layers light each other, so all the fluxes depend on one another. Two sweeps through the column solve for them exactly. These are Eqs. 8–12 of Shonk and Hogan (2008, Sect. 3a; [PDF](papers/Shonk_Hogan_2008.pdf)). RTE works the same way: it finds each layer's reflectance and transmittance from Meador and Weaver (1980), then combines the layers with Shonk and Hogan's equations (Pincus et al. 2019, Sect. 2.2; [PDF](papers/Pincus_et_al_2019.pdf)).
 
-Everything below level $k$ is described by its albedo $A_k$ and the light $Q_k$ that it sends up on its own account. At the surface, with albedo $\alpha$, these are $A=\alpha$ and $Q=\alpha\mu_0S$. Working up, the factor $\beta_k=1/(1-A_{k+1}R_k)$ sums all the bounces between layer $k$ and what lies below:
+| Here | Code | Shonk and Hogan | Meaning |
+|---|---|---|---|
+| $A_k$ | `A` | $\alpha$ | albedo of everything below level $k$ |
+| $Q_k$ | `Q` | $G$ | diffuse light sent up from below level $k$ that began as direct sunlight |
+| $\beta_k$ | `beta` | $\beta$ | sum of all the bounces between layer $k$ and what lies below |
+| $R^0_kS_k$, $T^0_kS_k$ | `R0 * S`, `T0 * S` | $S^+$, $S^-$ | direct sunlight that layer $k$ scatters up and down |
+
+**First, the direct beam.** It only gets weaker on the way down: $S_{k+1}=t^0_kS_k$.
+
+**Sweep up from the surface.** Treat everything below a level as a single surface, with albedo $A$, that also sends up light $Q$ of its own. The ground, with albedo $\alpha_\mathrm{sfc}$, has $A=\alpha_\mathrm{sfc}$ and $Q=\alpha_\mathrm{sfc}\mu_0S$. Now put layer $k$ on top. Diffuse light arriving from above is reflected by the layer, or passes through it, reflects from below and passes back out, after any number of bounces in between (their Eq. 8):
 
 ```math
-A_k=R_k+T_k^2A_{k+1}\beta_k
+A_k=R_k+T_k^2A_{k+1}\left[1+R_kA_{k+1}+(R_kA_{k+1})^2+\dots\right]
 ```
+
+The series has a simple sum (their Eqs. 9 and 10):
+
+```math
+A_k=R_k+T_k^2A_{k+1}\beta_k,\qquad\beta_k=\frac{1}{1-A_{k+1}R_k}
+```
+
+The light sent up is what the layer scatters up itself, plus what comes from below and gets through (their Eq. 11):
 
 ```math
 Q_k=R^0_kS_k+T_k\beta_k\left(Q_{k+1}+A_{k+1}T^0_kS_k\right)
 ```
 
-Working down from $F^\downarrow=0$ at the top gives the diffuse fluxes:
+**Sweep down from the top,** where $F^\downarrow=0$. Knowing $A$ and $Q$ at every level, each layer gives the diffuse fluxes at its base:
 
 ```math
 F^\downarrow_{k+1}=\beta_k\left(T_kF^\downarrow_k+R_kQ_{k+1}+T^0_kS_k\right),\qquad F^\uparrow_k=A_kF^\downarrow_k+Q_k
 ```
+
+The second of these is their Eq. 12. They solve for the upward flux first (Eq. 13), which is equivalent.
+
+Petty (2006, Sects. 13.7 and 13.8) gives a gentler derivation for diffuse light only.
+
+The main subject of Shonk and Hogan's paper, splitting each layer into clear sky, thin cloud and thick cloud ("Tripleclouds"), is **not** used here. This model solves one clear and one overcast column and averages them, as described in section 6.
 
 The total downward flux adds the direct beam, $\mu_0S_k$.
 
@@ -109,5 +132,7 @@ In the longwave, this heating can be split into exchanges of radiation with the 
 
 ## References
 
+- Meador, W. E., and W. R. Weaver, 1980: Two-stream approximations to radiative transfer in planetary atmospheres: A unified description of existing methods and a new improvement. *J. Atmos. Sci.*, **37**, 630–643, [PDF](papers/Meador_Weaver_1980.pdf).
 - Petty, G. W., 2006: *A First Course in Atmospheric Radiation*. 2nd ed. Sundog Publishing, Madison, Wisconsin.
-- Pincus, R., E. J. Mlawer, and J. S. Delamere, 2019: Balancing accuracy, efficiency, and flexibility in radiation calculations for dynamical models. *J. Adv. Model. Earth Syst.*, **11**, 3074–3089, [doi:10.1029/2019MS001621](https://doi.org/10.1029/2019MS001621).
+- Pincus, R., E. J. Mlawer, and J. S. Delamere, 2019: Balancing accuracy, efficiency, and flexibility in radiation calculations for dynamical models. *J. Adv. Model. Earth Syst.*, **11**, 3074–3089, [doi:10.1029/2019MS001621](https://doi.org/10.1029/2019MS001621), [PDF](papers/Pincus_et_al_2019.pdf).
+- Shonk, J. K. P., and R. J. Hogan, 2008: Tripleclouds: An efficient method for representing horizontal cloud inhomogeneity in 1D radiation schemes by using three regions at each height. *J. Climate*, **21**, 2352–2370, [doi:10.1175/2007JCLI1940.1](https://doi.org/10.1175/2007JCLI1940.1), [PDF](papers/Shonk_Hogan_2008.pdf).

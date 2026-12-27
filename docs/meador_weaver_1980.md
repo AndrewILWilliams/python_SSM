@@ -126,7 +126,7 @@ The figure tests this on the cases of the paper's Figs. 1 and 5. The grey curves
 
 ## What the paper does not cover
 
-It solves one uniform layer over a black surface. Combining layers with different properties, over a reflecting surface, is done by the adding method in `solve_shortwave`; see [equations.md](equations.md#stacking-the-layers).
+It solves one uniform layer over a black surface. Combining layers with different properties, over a reflecting surface, is done by the adding method of Shonk and Hogan (2008) in `solve_shortwave`; see [equations.md](equations.md#stacking-the-layers).
 
 ## Checks
 
@@ -141,5 +141,6 @@ It solves one uniform layer over a black surface. Combining layers with differen
 
 - Joseph, J. H., W. J. Wiscombe, and J. A. Weinman, 1976: The delta-Eddington approximation for radiative flux transfer. *J. Atmos. Sci.*, **33**, 2452–2459.
 - Petty, G. W., 2006: *A First Course in Atmospheric Radiation*. 2nd ed. Sundog Publishing, Madison, Wisconsin. Chapter 13 is a gentler introduction to two-stream methods, though it leaves out the direct solar beam.
-- Pincus, R., E. J. Mlawer, and J. S. Delamere, 2019: Balancing accuracy, efficiency, and flexibility in radiation calculations for dynamical models. *J. Adv. Model. Earth Syst.*, **11**, 3074–3089, [doi:10.1029/2019MS001621](https://doi.org/10.1029/2019MS001621).
+- Pincus, R., E. J. Mlawer, and J. S. Delamere, 2019: Balancing accuracy, efficiency, and flexibility in radiation calculations for dynamical models. *J. Adv. Model. Earth Syst.*, **11**, 3074–3089, [doi:10.1029/2019MS001621](https://doi.org/10.1029/2019MS001621), [PDF](papers/Pincus_et_al_2019.pdf).
+- Shonk, J. K. P., and R. J. Hogan, 2008: Tripleclouds: An efficient method for representing horizontal cloud inhomogeneity in 1D radiation schemes by using three regions at each height. *J. Climate*, **21**, 2352–2370, [doi:10.1175/2007JCLI1940.1](https://doi.org/10.1175/2007JCLI1940.1), [PDF](papers/Shonk_Hogan_2008.pdf).
 - Zdunkowski, W. G., R. M. Welch, and G. Korb, 1980: An investigation of the structure of typical two-stream methods for the calculation of solar fluxes and heating rates in clouds. *Contrib. Atmos. Phys.*, **53**, 147–166.

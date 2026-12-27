@@ -35,7 +35,7 @@ To use your own columns, pass an `xarray.Dataset` with `p_lay`, `T_lay`, `h2o` o
 | Clouds | grey, one set of constants for liquid and ice | RTE-RRTMGP's SSM (see note) |
 
 - **Longwave solver:** no scattering, one angle, source linear in optical depth within each layer.
-- **Shortwave solver:** delta-Eddington scaling, the exact two-stream solution for layers with uniform properties, and the adding method.
+- **Shortwave solver:** delta-Eddington scaling, the exact two-stream solution for layers with uniform properties ([Meador and Weaver 1980](docs/meador_weaver_1980.md)), and the adding method ([Shonk and Hogan 2008](docs/equations.md#stacking-the-layers)).
 - Both follow the choices made in RTE ([Pincus et al. 2019](https://doi.org/10.1029/2019MS001621), Sect. 2.2).
 - **Wavenumbers:** by default the spacing is inversely proportional to |d ln τ / dν| of a reference column, computed once when the model is created. `SSM(grid="uniform")` spaces them evenly.
 - **Changing the spectroscopy:** `SSM(spectroscopy=dataclasses.replace(ssm.Spectroscopy(), lw_co2=((110, 667, 14),)))`.

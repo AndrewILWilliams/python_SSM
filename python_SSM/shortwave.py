@@ -39,7 +39,7 @@ def two_stream_layer(tau, ssa, g, mu0):
 
 
 def solve_shortwave(tau, ssa, g, mu0, normal_flux, albedo):
-    """Up, total down and direct down fluxes at levels, by the adding method.
+    """Up, total down and direct down fluxes at levels, by the adding method: Shonk & Hogan (2008), Eqs. 8-12.
 
     tau, ssa, g: (nlay, ...); mu0, normal_flux (flux normal to the beam at the top), albedo: (...). Index 0 is the top.
     """
