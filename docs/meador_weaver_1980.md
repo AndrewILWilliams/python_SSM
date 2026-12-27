@@ -82,7 +82,7 @@ With no absorption, $k=0$. The code uses a tiny $k$ instead of switching to the 
 
 ## Which coefficients, and why they are not in the paper
 
-The model uses the *practical improved flux method* (PIFM; Zdunkowski et al. 1980), as RTE does:
+The model uses the *practical improved flux method* (PIFM; Zdunkowski et al. 1980). RTE makes the same choice, with the same Meador and Weaver layer solution (Pincus et al. 2019, Sect. 2.2):
 
 ```math
 \gamma_1=\tfrac14\left[8-\omega(5+3g)\right],\qquad\gamma_2=\tfrac34\,\omega(1-g),\qquad\gamma_3=\tfrac14(2-3g\mu_0)
@@ -141,4 +141,5 @@ It solves one uniform layer over a black surface. Combining layers with differen
 
 - Joseph, J. H., W. J. Wiscombe, and J. A. Weinman, 1976: The delta-Eddington approximation for radiative flux transfer. *J. Atmos. Sci.*, **33**, 2452–2459.
 - Petty, G. W., 2006: *A First Course in Atmospheric Radiation*. 2nd ed. Sundog Publishing, Madison, Wisconsin. Chapter 13 is a gentler introduction to two-stream methods, though it leaves out the direct solar beam.
+- Pincus, R., E. J. Mlawer, and J. S. Delamere, 2019: Balancing accuracy, efficiency, and flexibility in radiation calculations for dynamical models. *J. Adv. Model. Earth Syst.*, **11**, 3074–3089, [doi:10.1029/2019MS001621](https://doi.org/10.1029/2019MS001621).
 - Zdunkowski, W. G., R. M. Welch, and G. Korb, 1980: An investigation of the structure of typical two-stream methods for the calculation of solar fluxes and heating rates in clouds. *Contrib. Atmos. Phys.*, **53**, 147–166.

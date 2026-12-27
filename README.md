@@ -36,6 +36,7 @@ To use your own columns, pass an `xarray.Dataset` with `p_lay`, `T_lay`, `h2o` o
 
 - **Longwave solver:** no scattering, one angle, source linear in optical depth within each layer.
 - **Shortwave solver:** delta-Eddington scaling, the exact two-stream solution for layers with uniform properties, and the adding method.
+- Both follow the choices made in RTE ([Pincus et al. 2019](https://doi.org/10.1029/2019MS001621), Sect. 2.2).
 - **Wavenumbers:** by default the spacing is inversely proportional to |d ln τ / dν| of a reference column, computed once when the model is created. `SSM(grid="uniform")` spaces them evenly.
 - **Changing the spectroscopy:** `SSM(spectroscopy=dataclasses.replace(ssm.Spectroscopy(), lw_co2=((110, 667, 14),)))`.
 
@@ -43,7 +44,7 @@ To use your own columns, pass an `xarray.Dataset` with `p_lay`, `T_lay`, `h2o` o
 
 ## Accuracy
 
-The coefficients have not been tuned to these cases. This is SSM minus RTE-RRTMGP with the same gases (mean, then rms, in W m⁻²):
+The coefficients have not been tuned to these cases. This is SSM minus RTE-RRTMGP ([Pincus et al. 2019](https://doi.org/10.1029/2019MS001621)) with the same gases (mean, then rms, in W m⁻²):
 
 | | RFMIP, 100 sites × 4 experiments | RCE, 273–304 K × 2 CO₂ levels |
 |---|---|---|

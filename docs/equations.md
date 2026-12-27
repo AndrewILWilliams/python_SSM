@@ -51,7 +51,7 @@ F^\downarrow_{k+1}=t\,F^\downarrow_k+(1-t)B_{k+1}+\Phi\,(B_\mathrm{mid}-B_{k+1})
 F^\uparrow_k=t\,F^\uparrow_{k+1}+(1-t)B_k+\Phi\,(B_\mathrm{mid}-B_k),\qquad\Phi=2\left(\frac{1-t}{x}-t\right)
 ```
 
-$D$ is the diffusivity factor. It replaces an integral over all slant paths with a single angle (Petty 2006, Sect. 8.2.2, who uses 5/3).
+$D$ is the diffusivity factor. It replaces an integral over all slant paths with a single angle (Petty 2006, Sect. 8.2.2, who uses 5/3). A single fixed angle and a source linear in optical depth are also RTE's usual choices for the longwave without scattering (Pincus et al. 2019).
 
 At the top $F^\downarrow=0$. At the surface $F^\uparrow=\varepsilon B(T_\mathrm{sfc})+(1-\varepsilon)F^\downarrow$. For very thin layers `phi` uses the series $2x(\tfrac12-\tfrac x3)$.
 
@@ -75,7 +75,7 @@ At the top $F^\downarrow=0$. At the surface $F^\uparrow=\varepsilon B(T_\mathrm{
 
 ### Stacking the layers
 
-This is the adding method (`solve_shortwave`). Petty (2006, Sects. 13.7 and 13.8) derives it for diffuse light by summing the bounces between two layers; here the direct beam is included too. The direct beam comes first: $S_{k+1}=t^0_kS_k$.
+This is the adding method (`solve_shortwave`). Petty (2006, Sects. 13.7 and 13.8) derives it for diffuse light by summing the bounces between two layers; here the direct beam is included too. RTE pairs the same layer solution with an adding method (Pincus et al. 2019, Sect. 2.2). The direct beam comes first: $S_{k+1}=t^0_kS_k$.
 
 Everything below level $k$ is described by its albedo $A_k$ and the light $Q_k$ that it sends up on its own account. At the surface, with albedo $\alpha$, these are $A=\alpha$ and $Q=\alpha\mu_0S$. Working up, the factor $\beta_k=1/(1-A_{k+1}R_k)$ sums all the bounces between layer $k$ and what lies below:
 
@@ -107,6 +107,7 @@ With cloud fraction $c$, fluxes are $(1-c)F_\mathrm{clear}+cF_\mathrm{overcast}$
 
 In the longwave, this heating can be split into exchanges of radiation with the surface, with space, and with the air above and below (Petty 2006, Eq. 10.65). Exchanges between layers are often small, because nearby layers have similar temperatures and the contributions from above and below partly cancel. Emission to space has nothing coming back, so it is often the largest term. This is the *cooling-to-space* approximation. The model does not use it, but it helps to explain the cooling rates that the model gives.
 
-## Reference
+## References
 
 - Petty, G. W., 2006: *A First Course in Atmospheric Radiation*. 2nd ed. Sundog Publishing, Madison, Wisconsin.
+- Pincus, R., E. J. Mlawer, and J. S. Delamere, 2019: Balancing accuracy, efficiency, and flexibility in radiation calculations for dynamical models. *J. Adv. Model. Earth Syst.*, **11**, 3074–3089, [doi:10.1029/2019MS001621](https://doi.org/10.1029/2019MS001621).
