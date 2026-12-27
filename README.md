@@ -4,6 +4,8 @@ The Simple Spectral Model (SSM) of atmospheric radiation in `numpy` and `xarray`
 
 **Start with the notebook:** [notebooks/python_SSM_demo.ipynb](notebooks/python_SSM_demo.ipynb) explains the physics step by step, compares the model with RTE-RRTMGP and times it.
 
+**Documentation:** [docs/](docs/README.md) covers inputs and options, every equation with the function that computes it, and how the shortwave solver uses Meador and Weaver (1980).
+
 ## Use
 
 ```bash

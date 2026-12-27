@@ -1,4 +1,7 @@
-"""Shortwave solver: delta-Eddington scaling, exact two-stream solution of each layer, adding method."""
+"""Shortwave solver: delta-Eddington scaling, exact two-stream solution of each layer, adding method.
+
+docs/meador_weaver_1980.md and docs/equations.md explain the formulas.
+"""
 import numpy as np
 
 
@@ -9,7 +12,8 @@ def delta_scale(tau, ssa, g):
 
 
 def two_stream_layer(tau, ssa, g, mu0):
-    """Exact two-stream solution for layers with uniform properties (Meador & Weaver 1980, with PIFM coefficients).
+    """Exact two-stream solution for layers with uniform properties: Meador & Weaver (1980), Eqs. 14-18, 25 and 26, with
+    PIFM coefficients (Zdunkowski et al. 1980), rearranged to avoid overflow and rounding error.
 
     Returns R, T: reflectance and transmittance for diffuse light; R0, T0: the parts of the direct beam scattered up and
     down, per unit flux normal to the beam; t0: the direct beam's own transmittance.

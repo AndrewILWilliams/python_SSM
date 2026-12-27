@@ -1,0 +1,95 @@
+# Equations and where they live
+
+The model runs through these steps in order. Layers are numbered from the top. Wavenumber $\nu$ is in cm⁻¹ and everything else is in SI units.
+
+## 1. Absorption coefficients · `spectroscopy.py`
+
+| Process | Formula | Function |
+|---|---|---|
+| Lines | $\kappa(\nu)=\sum_i\kappa_ie^{-\lvert\nu-\nu_i\rvert/l_i}$ | `exponentials` |
+| H₂O continuum | 0.004 m² kg⁻¹ below 1700 cm⁻¹, 0.0002 above | `continuum` |
+| Rayleigh scattering | $\frac{g_0}{p_0}0.008569\lambda^{-4}(1+0.0113\lambda^{-2}+0.00013\lambda^{-4})$, $\lambda$ in µm | `rayleigh` |
+
+Here $g_0$ is gravity and $p_0=1013.25$ hPa. All parameters are fields of the `Spectroscopy` class, with their sources in comments.
+
+## 2. Absorber amounts · `absorber_paths` in `atmosphere.py`
+
+The mass of air in a layer is $\Delta p/g_0$, and the mass of each gas is $m_i=x_i(M_i/M_\mathrm{air})\Delta p/g_0$, where $x_i$ is its mole fraction. These are scaled for conditions away from the reference:
+
+```math
+u_\mathrm{lines}=m\,\frac{p}{p_\mathrm{ref}},\qquad u_\mathrm{cnt}=m_\mathrm{H_2O}\,\frac{e}{e^*(T_\mathrm{ref})}\,e^{\sigma(T_\mathrm{ref}-T)}
+```
+
+with $p_\mathrm{ref}=500$ hPa, $T_\mathrm{ref}=260$ K and $\sigma=0.02$ K⁻¹. A layer's optical depth is the sum of $\kappa u$ over the absorbers.
+
+## 3. Wavenumber grid · `grid.py`
+
+Interval edges are placed at equal steps of
+
+```math
+\int_{\nu_\mathrm{min}}^{\nu}\left|\frac{d\ln\tau_\mathrm{ref}}{d\nu'}\right|d\nu'
+```
+
+so that spacing is inversely proportional to the slope of $\ln\tau_\mathrm{ref}$, the optical depth of a reference column (`optical_depth_grid`). `uniform_grid` gives equal widths. Absorption is evaluated at interval centres, and the Planck function is integrated over each interval (`SpectralGrid.planck_fractions`).
+
+## 4. Longwave · `solve_longwave` in `longwave.py`
+
+$B$ is the Planck flux in an interval. With $x=D\Delta\tau$, $D=1.64$ and $t=e^{-x}$, for a layer with top $k$ and base $k+1$:
+
+```math
+F^\downarrow_{k+1}=t\,F^\downarrow_k+(1-t)B_{k+1}+\Phi\,(B_\mathrm{mid}-B_{k+1})
+```
+
+```math
+F^\uparrow_k=t\,F^\uparrow_{k+1}+(1-t)B_k+\Phi\,(B_\mathrm{mid}-B_k),\qquad\Phi=2\left(\frac{1-t}{x}-t\right)
+```
+
+At the top $F^\downarrow=0$. At the surface $F^\uparrow=\varepsilon B(T_\mathrm{sfc})+(1-\varepsilon)F^\downarrow$. For very thin layers `phi` uses the series $2x(\tfrac12-\tfrac x3)$.
+
+## 5. Shortwave · `shortwave.py`
+
+**Delta-Eddington scaling** (`delta_scale`), for cloud only, with $f=g^2$:
+
+```math
+\tau'=(1-\omega f)\tau,\qquad\omega'=\frac{(1-f)\omega}{1-\omega f},\qquad g'=\frac{g-f}{1-f}
+```
+
+**Mixing gas, air and cloud** (`SSM.sw_optics`): optical depths add, $\omega$ is the total scattering optical depth over the total, and $g$ is weighted by scattering.
+
+**One layer** (`two_stream_layer`): the exact solution from Meador and Weaver (1980), explained in [its own page](meador_weaver_1980.md). It returns five numbers:
+
+| Symbol | Code | Meaning |
+|---|---|---|
+| $R$, $T$ | `R`, `T` | fraction of diffuse light reflected and transmitted |
+| $R^0$, $T^0$ | `R0`, `T0` | direct beam scattered up and down, per unit flux normal to the beam |
+| $t^0=e^{-\tau/\mu_0}$ | `t0` | fraction of the direct beam that passes straight through |
+
+### Stacking the layers
+
+This is the adding method (`solve_shortwave`). The direct beam comes first: $S_{k+1}=t^0_kS_k$.
+
+Everything below level $k$ is described by its albedo $A_k$ and the light $Q_k$ that it sends up on its own account. At the surface, with albedo $\alpha$, these are $A=\alpha$ and $Q=\alpha\mu_0S$. Working up, the factor $\beta_k=1/(1-A_{k+1}R_k)$ sums all the bounces between layer $k$ and what lies below:
+
+```math
+A_k=R_k+T_k^2A_{k+1}\beta_k
+```
+
+```math
+Q_k=R^0_kS_k+T_k\beta_k\left(Q_{k+1}+A_{k+1}T^0_kS_k\right)
+```
+
+Working down from $F^\downarrow=0$ at the top gives the diffuse fluxes:
+
+```math
+F^\downarrow_{k+1}=\beta_k\left(T_kF^\downarrow_k+R_kQ_{k+1}+T^0_kS_k\right),\qquad F^\uparrow_k=A_kF^\downarrow_k+Q_k
+```
+
+The total downward flux adds the direct beam, $\mu_0S_k$.
+
+## 6. Cloud cover and heating · `model.py`
+
+With cloud fraction $c$, fluxes are $(1-c)F_\mathrm{clear}+cF_\mathrm{overcast}$. The heating rate of a layer comes from the net downward flux at its top and base (`heating_rate`):
+
+```math
+\frac{dT}{dt}=\frac{g_0}{c_p}\,\frac{F^\mathrm{net}_\mathrm{top}-F^\mathrm{net}_\mathrm{base}}{\Delta p}
+```
