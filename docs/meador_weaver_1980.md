@@ -113,6 +113,8 @@ g'=\frac{g}{1+g}\le\frac12
 
 With $g'$ at most ½, $\gamma_3$ is always positive.
 
+The scaling acts only through the direct beam. It leaves both $\tau(1-\omega)$ and $\tau\omega(1-g)$ unchanged, and the diffuse $R$ and $T$ depend on nothing else, so they are the same with or without it. Petty (2006, Sect. 13.6 and App. A.2) discusses this kind of similarity between layers, and the reasons for scaling.
+
 The figure tests this on the cases of the paper's Figs. 1 and 5. The grey curves are an accurate calculation with 48 angles per hemisphere, made for this page. The code never lets a layer reflect less than nothing, so the unscaled curve stops at zero where the formula would go negative.
 
 ![Albedo of a single layer against solar angle](two_stream_albedo.png)
@@ -133,8 +135,10 @@ It solves one uniform layer over a black surface. Combining layers with differen
 - Eqs. 14, 15, 25 and 26 for about 20,000 random layers, agreeing to 10⁻⁹ or better
 - Eqs. 24 and 29, the limits with no absorption
 - the relation between PIFM and Eddington, and the sign of $\gamma_3$ after scaling
+- that delta scaling leaves the diffuse $R$ and $T$ unchanged
 
 ## Other references
 
 - Joseph, J. H., W. J. Wiscombe, and J. A. Weinman, 1976: The delta-Eddington approximation for radiative flux transfer. *J. Atmos. Sci.*, **33**, 2452–2459.
+- Petty, G. W., 2006: *A First Course in Atmospheric Radiation*. 2nd ed. Sundog Publishing, Madison, Wisconsin. Chapter 13 is a gentler introduction to two-stream methods, though it leaves out the direct solar beam.
 - Zdunkowski, W. G., R. M. Welch, and G. Korb, 1980: An investigation of the structure of typical two-stream methods for the calculation of solar fluxes and heating rates in clouds. *Contrib. Atmos. Phys.*, **53**, 147–166.

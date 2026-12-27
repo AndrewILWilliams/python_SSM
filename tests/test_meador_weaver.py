@@ -59,3 +59,11 @@ def test_delta_scaling_keeps_gamma3_positive():
     scaled = delta_scale(1.0, 0.9, g)[2]
     np.testing.assert_allclose(scaled, g / (1 + g))
     assert ((2 - 3 * scaled) / 4 > 0.12).all()
+
+
+def test_delta_scaling_leaves_diffuse_light_unchanged():
+    """tau (1 - ssa) and tau ssa (1 - g) are the same before and after scaling, and R and T depend on nothing else."""
+    tau, ssa, g = np.meshgrid(np.geomspace(1e-3, 100, 20), np.linspace(0, 0.9999, 20), np.linspace(0, 0.95, 10))
+    before = two_stream_layer(tau, ssa, g, 0.5)[:2]
+    after = two_stream_layer(*delta_scale(tau, ssa, g), 0.5)[:2]
+    np.testing.assert_allclose(after, before, atol=1e-10)

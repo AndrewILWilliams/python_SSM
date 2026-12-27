@@ -2,6 +2,8 @@
 
 The model runs through these steps in order. Layers are numbered from the top. Wavenumber $\nu$ is in cm⁻¹ and everything else is in SI units.
 
+For background, see Petty (2006), an introductory textbook. The sections that match this model are cited below.
+
 ## 1. Absorption coefficients · `spectroscopy.py`
 
 | Process | Formula | Function |
@@ -21,6 +23,11 @@ u_\mathrm{lines}=m\,\frac{p}{p_\mathrm{ref}},\qquad u_\mathrm{cnt}=m_\mathrm{H_2
 ```
 
 with $p_\mathrm{ref}=500$ hPa, $T_\mathrm{ref}=260$ K and $\sigma=0.02$ K⁻¹. A layer's optical depth is the sum of $\kappa u$ over the absorbers.
+
+Why these scalings:
+
+- **Lines:** collisions with air broaden absorption lines in proportion to pressure. A strong line is already opaque at its centre, so extra absorption comes from its wings, and it grows as $\sqrt{p\,m}$ (Petty 2006, Eqs. 9.35 and 10.33). Pressure and absorber mass therefore count equally, as they do in $u_\mathrm{lines}$.
+- **Continuum:** the absorption per unit volume goes roughly as the square of the water vapour density (Petty 2006, p. 270). One factor is the mass $m_\mathrm{H_2O}$ and the other is the vapour pressure $e$.
 
 ## 3. Wavenumber grid · `grid.py`
 
@@ -44,6 +51,8 @@ F^\downarrow_{k+1}=t\,F^\downarrow_k+(1-t)B_{k+1}+\Phi\,(B_\mathrm{mid}-B_{k+1})
 F^\uparrow_k=t\,F^\uparrow_{k+1}+(1-t)B_k+\Phi\,(B_\mathrm{mid}-B_k),\qquad\Phi=2\left(\frac{1-t}{x}-t\right)
 ```
 
+$D$ is the diffusivity factor. It replaces an integral over all slant paths with a single angle (Petty 2006, Sect. 8.2.2, who uses 5/3).
+
 At the top $F^\downarrow=0$. At the surface $F^\uparrow=\varepsilon B(T_\mathrm{sfc})+(1-\varepsilon)F^\downarrow$. For very thin layers `phi` uses the series $2x(\tfrac12-\tfrac x3)$.
 
 ## 5. Shortwave · `shortwave.py`
@@ -66,7 +75,7 @@ At the top $F^\downarrow=0$. At the surface $F^\uparrow=\varepsilon B(T_\mathrm{
 
 ### Stacking the layers
 
-This is the adding method (`solve_shortwave`). The direct beam comes first: $S_{k+1}=t^0_kS_k$.
+This is the adding method (`solve_shortwave`). Petty (2006, Sects. 13.7 and 13.8) derives it for diffuse light by summing the bounces between two layers; here the direct beam is included too. The direct beam comes first: $S_{k+1}=t^0_kS_k$.
 
 Everything below level $k$ is described by its albedo $A_k$ and the light $Q_k$ that it sends up on its own account. At the surface, with albedo $\alpha$, these are $A=\alpha$ and $Q=\alpha\mu_0S$. Working up, the factor $\beta_k=1/(1-A_{k+1}R_k)$ sums all the bounces between layer $k$ and what lies below:
 
@@ -88,8 +97,16 @@ The total downward flux adds the direct beam, $\mu_0S_k$.
 
 ## 6. Cloud cover and heating · `model.py`
 
+A cloud's optical depth is its water path times a fixed extinction, 100 m² kg⁻¹ in the shortwave. For droplets much larger than the wavelength, $\tau=3L/(2\rho_wr)$, where $L$ is the water path, $\rho_w$ the density of water and $r$ the droplet radius (Petty 2006, Eq. 7.74). So the default corresponds to $r=15$ µm. Smaller droplets give a larger extinction: 150 m² kg⁻¹ for 10 µm.
+
 With cloud fraction $c$, fluxes are $(1-c)F_\mathrm{clear}+cF_\mathrm{overcast}$. The heating rate of a layer comes from the net downward flux at its top and base (`heating_rate`):
 
 ```math
 \frac{dT}{dt}=\frac{g_0}{c_p}\,\frac{F^\mathrm{net}_\mathrm{top}-F^\mathrm{net}_\mathrm{base}}{\Delta p}
 ```
+
+In the longwave, this heating can be split into exchanges of radiation with the surface, with space, and with the air above and below (Petty 2006, Eq. 10.65). Exchanges between layers are often small, because nearby layers have similar temperatures and the contributions from above and below partly cancel. Emission to space has nothing coming back, so it is often the largest term. This is the *cooling-to-space* approximation. The model does not use it, but it helps to explain the cooling rates that the model gives.
+
+## Reference
+
+- Petty, G. W., 2006: *A First Course in Atmospheric Radiation*. 2nd ed. Sundog Publishing, Madison, Wisconsin.
